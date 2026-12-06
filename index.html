@@ -1,0 +1,543 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Тамшының таңғажайып саяхаты</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Rubik:wght@700;800&display=swap">
+<style>
+/* Layout: sticky HUD, one centred column: guide bubble, task board, feedback. Single bright cartoon-nature look. */
+:root{color-scheme:light;--navy:#0b2e6f;--sky:#5cc8f5;--sky-l:#dff4ff;--white:#fff;--green:#2fae5e;--green-l:#dcf7e4;--sun:#ffcf33;--sun-l:#fff4c7;--red:#c8442f;--red-l:#ffe9e4;
+--disp:'Rubik','Segoe UI',system-ui,sans-serif;--body:'Nunito','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{background:linear-gradient(#8fdcff 0,#dff4ff 420px,#eaf9ee 100%);background-color:var(--sky-l);color:var(--navy);font:700 17px/1.5 var(--body);min-height:100vh}
+h1,h2,h3{font-family:var(--disp);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.35rem,4.5vw,1.9rem)} h3{font-size:1.15rem}
+p{margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px;display:flex;flex-direction:column;gap:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid #ff8a00;outline-offset:2px}
+.btn{border:0;border-radius:18px;padding:13px 24px;min-height:52px;font-family:var(--disp);font-size:1.05rem;background:var(--sun);box-shadow:0 5px 0 #c99a00;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c99a00}
+.btn.blue{background:var(--navy);color:#fff;box-shadow:0 5px 0 #041a45}
+.btn.white{background:#fff;box-shadow:0 5px 0 #a9cbe0}
+.btn.green{background:#1f8a47;color:#fff;box-shadow:0 5px 0 #10592c}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+.card{background:#fff;border-radius:26px;padding:18px;box-shadow:0 8px 0 rgba(11,46,111,.12),0 14px 30px rgba(11,46,111,.10);display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* HUD */
+#hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:#fff}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:30}
+#hud .in{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px 10px;align-items:center;font-size:.9rem}
+#hName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){#hud .in{display:flex;flex-wrap:wrap;justify-content:space-between}#hName{flex:1 0 100%;white-space:normal;overflow-wrap:anywhere}.bar{flex:1 0 100%}}
+.pill{background:rgba(255,255,255,.16);border-radius:99px;padding:3px 11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.score{background:var(--sun);color:var(--navy)}
+.icon{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;min-width:42px;height:38px;padding:0 8px}
+.bar{grid-column:1/-1;height:10px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),#7ee59a);transition:width .6s}
+
+/* scene */
+.scene{position:relative;width:100%;border-radius:28px;overflow:hidden;box-shadow:0 10px 0 rgba(11,46,111,.15);background:#8fdcff}
+.scene svg{display:block;width:100%;height:auto}
+.cloudA{animation:drift 14s ease-in-out infinite alternate}.cloudB{animation:drift 19s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translateX(-18px)}to{transform:translateX(26px)}}
+.rays{transform-origin:center;transform-box:fill-box;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fall{animation:fall 1.4s linear infinite}@keyframes fall{from{transform:translateY(0);opacity:1}to{transform:translateY(70px);opacity:0}}
+.snowf{animation:snowf 3s linear infinite}@keyframes snowf{from{transform:translate(0,0);opacity:1}50%{transform:translate(7px,35px)}to{transform:translate(-2px,70px);opacity:0}}
+.rise{animation:rise 2.6s ease-in infinite}@keyframes rise{from{transform:translateY(0);opacity:0}25%{opacity:1}to{transform:translateY(-70px);opacity:0}}
+.wave{animation:drift 4s ease-in-out infinite alternate}
+.hot{position:absolute;transform:translate(-50%,-50%);border:3px solid var(--navy);background:#fff;border-radius:99px;padding:4px 12px;font-size:clamp(.72rem,2.4vw,.95rem);box-shadow:0 4px 0 rgba(11,46,111,.3);white-space:nowrap}
+.hot[aria-pressed=true]{background:var(--sun)}
+.bgdrop{position:fixed;top:-40px;width:12px;height:16px;background:rgba(40,150,230,.35);border-radius:50% 50% 50% 50%/62% 62% 40% 40%;animation:bgfall linear infinite;pointer-events:none;z-index:-1}
+@keyframes bgfall{to{transform:translateY(110vh)}}
+
+/* guide */
+.guide{display:flex;gap:12px;align-items:flex-start}
+.tam{width:84px;flex:none;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.bubble{position:relative;background:#fff;border:3px solid var(--sky);border-radius:22px;padding:12px 16px;flex:1;min-width:0}
+.bubble::before{content:"";position:absolute;left:-10px;top:24px;width:14px;height:14px;background:#fff;border-left:3px solid var(--sky);border-bottom:3px solid var(--sky);transform:rotate(45deg)}
+.say{background:var(--sky-l);border:0;border-radius:10px;padding:3px 10px;margin-top:6px;font-size:.85rem}
+
+/* home */
+.hero{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.hero h1{font-size:clamp(2rem,8vw,3.5rem);color:#fff;-webkit-text-stroke:8px var(--navy);paint-order:stroke fill;filter:drop-shadow(0 5px 0 rgba(11,46,111,.25))}
+input[type=text],textarea,select{width:100%;border:3px solid var(--sky);border-radius:16px;padding:12px 14px;background:#fff;min-height:52px}
+label{display:flex;flex-direction:column;gap:6px}
+.map{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stop{width:100%;height:100%;border:3px solid var(--sky);background:#fff;border-radius:20px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.86rem;line-height:1.25;text-align:center}
+.stop b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font-family:var(--disp)}
+.stop.done{border-color:var(--green);background:var(--green-l)}.stop.done b{background:var(--green)}
+.stop.now{border-color:#e6a900;background:var(--sun-l)}
+.stop:disabled{opacity:.55;cursor:default}
+@media(max-width:620px){.map{grid-template-columns:1fr}.stop{flex-direction:row;text-align:left;padding:8px 12px}.stop b{flex:none}}
+
+/* tasks */
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps button{width:44px;height:44px;border-radius:50%;border:3px solid var(--sky);background:#fff;font-family:var(--disp)}
+.steps .done{background:var(--green);border-color:var(--green);color:#fff}
+.steps [aria-current]{box-shadow:0 0 0 4px var(--sun)}
+.tag{font-size:.85rem;color:#3d5c94}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:64px;padding:10px;border-radius:18px;background:var(--sky-l)}
+.item{touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid var(--navy);background:#fff;border-radius:16px;padding:8px 12px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 rgba(11,46,111,.25);cursor:grab;line-height:1.25;max-width:100%}
+.item.sel{background:var(--sun);transform:translateY(-3px)}
+.item.bad,.opt.bad,.zone.bad{border-color:var(--red);background:var(--red-l);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ghost{position:fixed;z-index:99;pointer-events:none;opacity:.92;margin:0;animation:none}
+.pic{width:76px;height:64px;display:block;pointer-events:none}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.zone{border:3px dashed var(--navy);border-radius:18px;padding:8px;min-height:100px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;background:rgba(255,255,255,.75);min-width:0}
+.zone>span{font-family:var(--disp);font-size:.95rem;text-align:center;pointer-events:none;overflow-wrap:anywhere}
+.zone.over{background:var(--sun-l);border-style:solid}
+@media(max-width:520px){.cols .item{padding:6px;font-size:.85rem}.cols .zone{padding:5px}.cols .zone>span{font-size:.75rem}.cols .pic{width:58px;height:48px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{border:3px solid var(--sky);background:#fff;border-radius:18px;padding:12px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-width:0}
+.opt.list{flex-direction:row;justify-content:flex-start;text-align:left;width:100%}
+.opt[aria-pressed=true]{border-color:var(--navy);background:var(--sun-l);box-shadow:0 0 0 3px var(--sun)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.tf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:3px solid var(--sky-l);border-radius:18px;padding:12px}
+.tf p{flex:1 1 240px}.tf.bad{border-color:var(--red);background:var(--red-l)}
+.tf .opt{min-height:46px;padding:6px 16px}
+.match{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px clamp(40px,12vw,150px)}
+.match svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.match .opt{touch-action:none;font-size:.95rem}
+.text{font-size:1.15rem;line-height:2.8}
+.blank{display:inline-flex;vertical-align:middle;min-width:150px;min-height:54px;padding:0 4px;flex-direction:row;justify-content:center}
+.blank .item{min-height:42px;padding:2px 10px;line-height:1.2}
+.order{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.order{grid-template-columns:1fr}.order .zone{min-height:80px}}
+.lab{border-radius:20px;overflow:hidden;background:var(--sky-l)}.lab svg{display:block;width:100%;height:auto;max-height:340px}
+input[type=range]{width:100%;height:44px;accent-color:var(--navy)}
+.big{font:800 1.5rem var(--disp);text-align:center;font-variant-numeric:tabular-nums}
+.slots{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+@media(max-width:560px){.slots{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.slots button{aspect-ratio:1;border:3px dashed var(--navy);border-radius:12px;background:#fff;font-family:var(--disp);font-size:1.25rem;padding:0;min-width:0}
+.letters button{width:52px;height:52px;border:0;border-radius:14px;background:var(--sun);box-shadow:0 4px 0 #c99a00;font:800 1.35rem var(--disp)}
+.letters button:disabled{visibility:hidden}
+.maze{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:430px;width:100%;margin:0 auto;background:#7a4f2c;padding:6px;border-radius:18px;touch-action:none}
+.cell{aspect-ratio:1;border:0;padding:0;border-radius:8px;display:grid;place-items:center;min-width:0}
+.cell svg{width:92%;height:92%}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}
+.pad .btn{padding:0}
+.cyc{position:relative;max-width:620px;width:100%;margin:0 auto}
+.cyc>svg{display:block;width:100%;height:auto;border-radius:22px}
+.cyc .zone,.cyc .mk{position:absolute;transform:translate(-50%,-50%)}
+.cyc .zone{width:43%;min-height:66px;padding:4px;justify-content:center}
+.cyc .zone>span{font-size:.8rem}.cyc .zone:has(.item)>span{display:none}
+.cyc .item{font-size:clamp(.74rem,2.6vw,1rem);padding:4px 6px;min-height:42px}
+.mk{border:3px solid var(--navy);background:#fff;border-radius:14px;padding:5px 8px;font-size:clamp(.74rem,2.6vw,1rem);line-height:1.2;box-shadow:0 4px 0 rgba(11,46,111,.3)}
+.mk.arrow{font:800 1.8rem/1 var(--disp);width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--sun)}
+.cyc .mk.fixed{background:var(--green-l);border-color:var(--green)}
+
+.fb{border-radius:22px;padding:14px;display:flex;gap:12px;align-items:center;border:3px solid}
+.fb.ok{background:var(--green-l);border-color:var(--green)}.fb.no{background:var(--red-l);border-color:var(--red)}.fb.info{background:var(--sun-l);border-color:#e6a900}
+.fb .tam{width:64px}
+.star{position:fixed;z-index:60;pointer-events:none;width:26px;height:26px;animation:pop 1s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(240deg) scale(.3);opacity:0}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+.badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0}
+.badge svg{width:84px;height:96px}.badge.off{filter:grayscale(1);opacity:.45}
+.moods .opt .tam{animation:none;width:76px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:2px solid var(--sky-l);padding:8px;text-align:left}td+td,th+th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cert{background:#fffdf2;border:10px double #d89e00;border-radius:12px;padding:24px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cert h2{color:var(--navy);font-size:clamp(1.5rem,6vw,2.4rem)}
+.cert .nm{font:800 clamp(1.4rem,5.5vw,2.1rem) var(--disp);color:#146c36;border-bottom:3px solid #d89e00;padding:0 12px 4px;overflow-wrap:anywhere;max-width:100%}
+.cert .tam{width:70px;animation:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bgdrop{display:none}}
+@media print{@page{size:A4 landscape;margin:10mm}body{background:#fff;min-height:0}#hud,.bgdrop,#confetti,body::before,.wrap>*:not(#certCard){display:none!important}.wrap{padding:0;max-width:none}#certCard{box-shadow:none;padding:0}#certCard>*:not(.cert){display:none!important}.cert{min-height:175mm;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+
+<header id="hud" hidden><div class="in">
+<span id="hName"></span><span class="pill score" id="hScore"></span><span class="pill" id="hStage"></span>
+<button class="icon" id="bMap" aria-label="Саяхат картасы" title="Саяхат картасы"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg></button>
+<button class="icon" id="bSound"></button>
+<div class="bar" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="20" id="hBar"><i></i></div>
+</div></header>
+<main class="wrap" id="app"></main>
+<canvas id="confetti"></canvas>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}e.append(...kids.filter(x=>x!=null&&x!==false));return e}
+const btn=(text,cls,fn,a={})=>el('button',{type:'button',class:cls,onclick:fn,...a},text);
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}if(b.length>2&&b.every((x,i)=>x===a[i]))b.push(b.shift());return b}
+
+/* ---------- pictures ---------- */
+function tamshy(mood='happy'){
+ const mouth={happy:'<path d="M34 78q16 18 32 0" fill="#7a1f3d" stroke="#0b2e6f" stroke-width="3" stroke-linejoin="round"/>',think:'<path d="M38 83q12-4 24 2" fill="none" stroke="#0b2e6f" stroke-width="4" stroke-linecap="round"/>',sad:'<path d="M36 88q14-15 28 0" fill="none" stroke="#0b2e6f" stroke-width="4" stroke-linecap="round"/>'}[mood];
+ const brow=mood==='think'?'<path d="M28 44l16-5M58 36l15 2" stroke="#0b2e6f" stroke-width="4" stroke-linecap="round"/>':mood==='sad'?'<path d="M29 45l14-7M71 45l-14-7" stroke="#0b2e6f" stroke-width="4" stroke-linecap="round"/><path d="M27 70q-6 10 0 13t0-13" fill="#fff"/>':'';
+ return `<svg class="tam" viewBox="0 0 100 120" role="img" aria-label="Тамшы"><path d="M50 4C62 30 90 52 90 77a40 40 0 01-80 0C10 52 38 30 50 4z" fill="#35aef0" stroke="#0b2e6f" stroke-width="4"/><path d="M26 70q2-18 18-35" fill="none" stroke="#bdeaff" stroke-width="7" stroke-linecap="round"/><ellipse cx="37" cy="58" rx="9" ry="12" fill="#fff"/><ellipse cx="63" cy="58" rx="9" ry="12" fill="#fff"/><circle cx="39" cy="${mood==='think'?54:60}" r="5.5" fill="#0b2e6f"/><circle cx="61" cy="${mood==='think'?54:60}" r="5.5" fill="#0b2e6f"/><circle cx="41" cy="${mood==='think'?52:58}" r="1.8" fill="#fff"/><circle cx="63" cy="${mood==='think'?52:58}" r="1.8" fill="#fff"/><circle cx="25" cy="76" r="5" fill="#ff9db0" opacity=".8"/><circle cx="75" cy="76" r="5" fill="#ff9db0" opacity=".8"/>${brow}${mouth}</svg>`}
+const cloud=(x,y,s=1,f='#fff')=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${f}"><circle cx="-28" cy="6" r="18"/><circle cx="0" cy="-6" r="27"/><circle cx="29" cy="5" r="19"/><rect x="-44" y="6" width="90" height="19" rx="9.5"/></g>`;
+const dropPath=(x,y,s=1,f='#2493e0')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10C4-3 7 1 7 4a7 7 0 01-14 0c0-3 3-7 7-14z" fill="${f}"/>`;
+const flake=(x,y,s=1,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M0-9V9M-8-4.5L8 4.5M-8 4.5L8-4.5"/></g>`;
+const sunSvg=(x,y,r=26)=>`<g transform="translate(${x} ${y})"><g class="rays" stroke="#ffcf33" stroke-width="6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a})" d="M0 ${-r-8}V${-r-20}"/>`).join('')}</g><circle r="${r}" fill="#ffcf33" stroke="#f2a900" stroke-width="3"/></g>`;
+const PIC={
+ ice:'<path d="M16 22l26-10 24 10v28L40 62 16 50z" fill="#bfeaff" stroke="#2d7fb8" stroke-width="3" stroke-linejoin="round"/><path d="M16 22l24 11 26-11M40 33v29" fill="none" stroke="#2d7fb8" stroke-width="3"/><path d="M23 33v13" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+ river:'<rect width="80" height="68" rx="10" fill="#8ed16a"/><path d="M48 0C20 18 66 34 24 68h30C86 40 44 22 66 0z" fill="#2f9fe6"/><circle cx="14" cy="20" r="8" fill="#2c8a45"/><circle cx="68" cy="48" r="8" fill="#2c8a45"/>',
+ snow:flake(40,34,3,'#3d9ed6')+flake(14,15,1,'#3d9ed6')+flake(66,52,1.1,'#3d9ed6'),
+ rain:cloud(40,22,.7,'#9ab7d4')+dropPath(22,50,.9)+dropPath(41,57,.9)+dropPath(60,50,.9),
+ steam:'<path d="M20 44h40v14q0 8-8 8H28q-8 0-8-8z" fill="#7b8ea8"/><path d="M28 38q-9-9 0-17t0-17M42 38q-9-9 0-17t0-17M56 38q-9-9 0-17t0-17" fill="none" stroke="#7fb2d1" stroke-width="4" stroke-linecap="round"/>',
+ water:'<path d="M20 8h40l-5 54H25z" fill="#eef9ff" stroke="#35658f" stroke-width="3"/><path d="M23 28q9-6 17 0t17 0l-3 31H26z" fill="#2f9fe6"/>',
+ hail:cloud(40,20,.7,'#6e87a6')+'<g fill="#e5f7ff" stroke="#2d7fb8" stroke-width="2.5"><circle cx="22" cy="48" r="7"/><circle cx="42" cy="57" r="8"/><circle cx="60" cy="46" r="6"/></g>',
+ dew:'<path d="M8 62Q20 20 70 8 66 52 8 62z" fill="#48b35c"/><path d="M12 60L58 20" stroke="#227a38" stroke-width="3"/>'+dropPath(30,34,.9,'#9fe0ff')+dropPath(48,38,.8,'#9fe0ff')+dropPath(52,20,.6,'#9fe0ff'),
+ mirror:'<rect x="12" y="4" width="56" height="60" rx="12" fill="#c9dbe6" stroke="#8a5a2b" stroke-width="5"/>'+dropPath(26,20,.6,'#5ab4e8')+dropPath(48,18,.5,'#5ab4e8')+dropPath(36,34,.7,'#5ab4e8')+dropPath(55,43,.7,'#5ab4e8')+dropPath(25,50,.5,'#5ab4e8'),
+ clothes:sunSvg(66,14,8)+'<path d="M2 24h58" stroke="#6b4a2b" stroke-width="2.5"/><path d="M14 24l8 0 10 0 10 8-6 8-4-3v25H18V37l-4 3-6-8z" fill="#e8607a"/><path d="M46 24h16v36h-6l-2-24-2 24h-6z" fill="#3b6fc4"/>',
+ melt:'<ellipse cx="40" cy="55" rx="34" ry="10" fill="#4fb2ec"/><path d="M25 50q-2-30 14-34t20 14q6 22-4 22z" fill="#cdefff" stroke="#2d7fb8" stroke-width="3"/>'+dropPath(66,40,.7)
+};
+const pic=k=>`<svg class="pic" viewBox="0 0 80 68" aria-hidden="true">${PIC[k]}</svg>`;
+
+/* landscape: sea left, mountains right, river between */
+function landscape(extra=''){
+ return `<svg viewBox="0 0 400 360" role="img" aria-label="Табиғат: күн, бұлт, таулар, өзен және мұхит"><defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58bdf2"/><stop offset="1" stop-color="#d9f3ff"/></linearGradient><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2796df"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient></defs>
+<rect width="400" height="360" fill="url(#skyG)"/>${sunSvg(52,52,24)}
+<path d="M120 270L225 130l55 80 45-98 75 108v60z" fill="#5f84ad"/><path d="M225 130l-28 37 16-4 11 12 14-14 14 9zM325 112l-23 50 15-8 10 14 12-14 19 7z" fill="#fff"/>
+<path d="M130 260q80-65 150-20t120-25v145H130z" fill="#58bf5b"/><path d="M200 360q40-70 200-70v70z" fill="#37a04b"/>
+<ellipse cx="330" cy="290" rx="38" ry="13" fill="#35a5ea" stroke="#c8f0a8" stroke-width="3"/>
+<path d="M300 212C270 240 320 255 262 275S200 290 150 300l8 26c60-8 80-14 120-32s10-36 36-76z" fill="#35a5ea"/>
+<path d="M0 268q45-14 90 4t78 22q-18 30 12 66H0z" fill="url(#seaG)"/>
+<g class="wave" fill="none" stroke="#bfe9ff" stroke-width="3" stroke-linecap="round"><path d="M28 298q10-8 20 0t20 0M70 330q10-8 20 0t20 0M25 345q8-6 16 0t16 0"/></g>
+<g fill="#1f7a3a"><path d="M232 268l12-30 12 30zM372 262l11-28 11 28zM282 336l14-34 14 34z"/></g>
+<g class="cloudA">${cloud(178,62,1)}</g><g class="cloudB">${cloud(310,48,.75,'#d3e5f4')}</g>${extra}</svg>`}
+const particles=(cls,list,fn)=>list.map(([x,y],i)=>`<g class="${cls}" style="animation-delay:-${(i*.47).toFixed(2)}s">${fn(x,y)}</g>`).join('');
+const animParts=()=>particles('rise',[[40,262],[72,272],[104,266],[58,240]],(x,y)=>`<path d="M${x} ${y}q-7-7 0-14t0-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)
+ +particles('fall',[[285,75],[302,90],[320,72],[338,88]],(x,y)=>dropPath(x,y,.7))+particles('snowf',[[212,95],[232,80],[196,112]],(x,y)=>flake(x,y,.6));
+
+/* ---------- state ---------- */
+const KEY='tamshy-quest-v1';
+const fresh=()=>({name:'',solved:{},skipped:{},mistakes:{},sound:true,reflect:null,date:null});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d.name==='string')S={...fresh(),...d}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const STAGES=[
+ {name:'Су әлемінің құпиясы',badge:'Су әлемінің зерттеушісі',goal:'Судың табиғатта кездесетін күйлерін анықтау.',color:'#35aef0',icon:'water'},
+ {name:'Күннің сиқыры',badge:'Булану білгірі',goal:'Булану үдерісін түсіну.',color:'#ffbe1a',icon:'steam'},
+ {name:'Бұлттар зертханасы',badge:'Бұлттар зерттеушісі',goal:'Конденсация мен бұлттардың пайда болуын түсіну.',color:'#8f9ff0',icon:'rain'},
+ {name:'Аспаннан жерге',badge:'Жауын-шашын сарапшысы',goal:'Жауын-шашын түрлерін және олардың қалыптасуын түсіну.',color:'#4fc3c0',icon:'snow'},
+ {name:'Табиғаттың мәңгілік айналымы',badge:'Су айналымының шебері',goal:'Су айналымын тұтас түсіну және білімді өмірде қолдану.',color:'#43b865',icon:'river'}];
+const score=()=>Object.keys(S.solved).length*5;
+const stageIds=s=>[0,1,2,3].map(i=>s*4+i);
+const stageSolved=s=>stageIds(s).filter(i=>S.solved[i]).length;
+const stagePassed=s=>stageIds(s).every(i=>S.solved[i]||S.skipped[i]);
+const unlocked=s=>s===0||stagePassed(s-1);
+const allPassed=()=>[0,1,2,3,4].every(stagePassed);
+
+/* ---------- sound & voice ---------- */
+let ac=null;
+function tone(freqs,type='sine',step=.11){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*step;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+const sGood=()=>tone([523,659,784,1047]), sBad=()=>tone([300,230],'triangle',.18), sTap=()=>tone([620],'sine');
+let kk=null;
+const synth=window.speechSynthesis;
+function findVoice(){if(!synth)return;kk=synth.getVoices().find(v=>/^kk/i.test(v.lang))||null;$$('.say').forEach(b=>b.hidden=!kk)}
+if(synth){findVoice();synth.addEventListener&&synth.addEventListener('voiceschanged',findVoice)}
+function speak(t){if(!S.sound||!kk)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=kk;u.lang=kk.lang;u.rate=.92;synth.speak(u)}
+function guide(text,mood='happy'){const b=el('button',{type:'button',class:'say',onclick:()=>{if(!S.sound){S.sound=true;save();hud()}speak(text)}},'🔊 Тыңдау');b.hidden=!kk;return el('div',{class:'guide'},el('span',{html:tamshy(mood)}),el('div',{class:'bubble'},el('p',{},text),b))}
+
+/* ---------- effects ---------- */
+function stars(x,y){for(let i=0;i<14;i++){const s=el('div',{class:'star',html:'<svg viewBox="0 0 24 24"><path d="M12 1l3.2 7.2 7.8.8-5.9 5.2 1.7 7.8L12 18l-6.8 4 1.7-7.8L1 9l7.8-.8z" fill="#ffcf33" stroke="#e09b00"/></svg>'});const a=i/14*6.283,d=70+Math.random()*90;s.style.cssText=`left:${x-13}px;top:${y-13}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;document.body.append(s);setTimeout(()=>s.remove(),1050)}}
+let confettiRun=0;
+function confetti(ms=4500){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('#confetti'),g=c.getContext('2d'),id=++confettiRun;c.width=innerWidth;c.height=innerHeight;const cs=['#ffcf33','#35aef0','#2fae5e','#ff6f91','#0b2e6f'];const P=Array.from({length:150},(_,i)=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*3,r:Math.random()*6,c:cs[i%5],star:i%6===0}));const t0=performance.now();(function f(t){g.clearRect(0,0,c.width,c.height);if(id!==confettiRun||t-t0>ms)return;for(const p of P){p.y+=p.v;p.r+=.1;g.save();g.translate(p.x+Math.sin(p.r)*14,p.y);g.rotate(p.r);g.fillStyle=p.c;if(p.star){g.font='20px sans-serif';g.fillText('★',0,0)}else g.fillRect(-5,-3,10,6);g.restore()}requestAnimationFrame(f)})(t0)}
+
+/* ---------- interaction engines ---------- */
+let cleanups=[];
+const later=(fn,ms)=>{const t=setTimeout(fn,ms);cleanups.push(()=>clearTimeout(t));return t};
+const every=(fn,ms)=>{const t=setInterval(fn,ms);cleanups.push(()=>clearInterval(t));return t};
+/* drag & drop with tap-to-place fallback. zones: [data-zone]; pool: [data-pool] */
+function dnd(root,onChange){
+ let sel=null,moved=false;
+ const pool=$('[data-pool]',root);
+ const select=i=>{sel&&sel.classList.remove('sel');sel=i;i&&i.classList.add('sel')};
+ function place(item,zone){if(!zone)return;if(zone.dataset.zone!==undefined&&zone.dataset.one!==undefined){const old=$('.item',zone);if(old&&old!==item)pool.append(old)}zone.append(item);item.classList.remove('bad');$$('.zone',root).forEach(z=>z.classList.remove('bad'));select(null);sTap();onChange&&onChange()}
+ $$('.item',root).forEach(item=>{
+  item.addEventListener('pointerdown',e=>{if(e.button)return;moved=false;const sx=e.clientX,sy=e.clientY,r=item.getBoundingClientRect();let ghost=null,over=null;
+   const target=ev=>{const t=document.elementFromPoint(ev.clientX,ev.clientY);const z=t&&t.closest('[data-zone],[data-pool]');return z&&root.contains(z)?z:null};
+   const mv=ev=>{if(!ghost){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<7)return;moved=true;ghost=item.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=r.width+'px';document.body.append(ghost);item.style.opacity=.35}
+    ghost.style.left=ev.clientX-r.width/2+'px';ghost.style.top=ev.clientY-r.height/2+'px';
+    if(ev.clientY>innerHeight-60)scrollBy(0,12);else if(ev.clientY<110)scrollBy(0,-12);
+    const z=target(ev);if(z!==over){over&&over.classList.remove('over');over=z;over&&over.classList.add('over')}};
+   const end=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);if(ghost){ghost.remove();item.style.opacity='';over&&over.classList.remove('over');if(ev.type==='pointerup')place(item,target(ev))}};
+   addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);cleanups.push(()=>{ghost&&ghost.remove()})});
+  item.addEventListener('click',e=>{e.stopPropagation();if(moved){moved=false;return}const z=item.parentElement.closest('[data-zone],[data-pool]');if(sel&&sel!==item&&z){place(sel,z);return}select(sel===item?null:item);sTap()})});
+ $$('[data-zone],[data-pool]',root).forEach(z=>{z.tabIndex=0;z.addEventListener('click',()=>sel&&place(sel,z));z.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===z&&sel){e.preventDefault();place(sel,z)}})});
+}
+const item=(id,label,p)=>el('button',{type:'button',class:'item','data-id':id,html:(p?pic(p):'')+`<span>${label}</span>`});
+const zone=(id,label,one,cls='')=>el('div',{class:'zone '+cls,'data-zone':id,'data-one':one?'':null,'aria-label':label||'Бос орын'},label?el('span',{},label):null);
+/* generic placement check */
+function checkPlaced(root,right){const items=$$('.item',root).filter(i=>right[i.dataset.id]!==undefined);const zonesN=new Set(Object.values(right));
+ const pool=$('[data-pool]',root);let wrong=0,left=0;
+ for(const i of items){const z=i.closest('[data-zone]');if(!z){left++;continue}if(z.dataset.zone!==right[i.dataset.id])wrong++}
+ return{wrong,left,mark(){for(const i of items){const z=i.closest('[data-zone]');if(z&&z.dataset.zone!==right[i.dataset.id]){i.classList.add('bad');later(()=>{i.classList.remove('bad');pool.append(i)},900)}}}}}
+function placement(a,right,okMsg,noMsg,need){a.check(()=>{const r=checkPlaced(a.body,right);const placed=$$('[data-zone] .item',a.body).length;
+ if(placed<(need||Object.keys(right).length))return{info:true,msg:'Алдымен барлық бос орынды толтыр.'};
+ if(r.wrong){r.mark();return{ok:false,msg:noMsg}}return{ok:true,msg:okMsg}})}
+
+/* line matching */
+function matching(a,left,right,okMsg,noMsg){
+ const box=el('div',{class:'match'}),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','lines');
+ const L={},R={},link={};let cur=null,moved=false,temp=null;
+ const colors=['#e8607a','#7a5ad6','#e08a00','#14915a'];
+ const rs=shuffle(right);
+ left.forEach((l,i)=>{L[l.id]=el('button',{type:'button',class:'opt','data-l':l.id,html:(l.pic?pic(l.pic):'')+`<span>${l.t}</span>`});L[l.id].style.gridColumn=1;L[l.id].style.gridRow=i+1;box.append(L[l.id])});
+ rs.forEach((r,i)=>{R[r.id]=el('button',{type:'button',class:'opt','data-r':r.id},r.t);R[r.id].style.gridColumn=2;R[r.id].style.gridRow=i+1;box.append(R[r.id])});
+ box.append(svg);
+ const pt=(e,side)=>{const b=box.getBoundingClientRect(),r=e.getBoundingClientRect();return[(side?r.left:r.right)-b.left,r.top+r.height/2-b.top]};
+ const line=(p,q,c)=>`<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${c}"/><circle cx="${q[0]}" cy="${q[1]}" r="7" fill="${c}"/>`;
+ function draw(){svg.innerHTML=Object.entries(link).map(([l,r])=>line(pt(L[l]),pt(R[r],1),colors[left.findIndex(x=>x.id===l)])).join('')+(temp?line(pt(L[cur]),temp,'#0b2e6f'):'')}
+ const pick=l=>{cur=l;Object.entries(L).forEach(([k,e])=>e.setAttribute('aria-pressed',k===l))};
+ const join=r=>{if(!cur)return;for(const k in link)if(link[k]===r)delete link[k];link[cur]=r;L[cur].classList.remove('bad');pick(null);sTap();draw()};
+ for(const[id,b]of Object.entries(L)){b.addEventListener('pointerdown',e=>{pick(id);moved=false;const sx=e.clientX,sy=e.clientY;
+  const mv=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>7)moved=true;if(moved){const br=box.getBoundingClientRect();temp=[ev.clientX-br.left,ev.clientY-br.top];draw()}};
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);temp=null;if(moved){const t=document.elementFromPoint(ev.clientX,ev.clientY),r=t&&t.closest('[data-r]');if(r&&box.contains(r))join(r.dataset.r);else{pick(null);draw()}}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+  b.addEventListener('click',()=>pick(id))}
+ for(const[id,b]of Object.entries(R))b.addEventListener('click',()=>join(id));
+ a.body.append(el('p',{class:'tag'},'Сол жақтағы карточканы басып, содан кейін оң жақтағы жауабын бас. Немесе саусақпен (тінтуірмен) сызық тарт.'),box);
+ const ro=new ResizeObserver(draw);ro.observe(box);cleanups.push(()=>ro.disconnect());
+ a.check(()=>{if(Object.keys(link).length<left.length)return{info:true,msg:'Барлық жұпты сызықпен байланыстыр.'};
+  const bad=left.filter(l=>link[l.id]!==l.id);if(bad.length){bad.forEach(l=>{L[l.id].classList.add('bad');delete link[l.id]});later(()=>{bad.forEach(l=>L[l.id].classList.remove('bad'));draw()},900);draw();return{ok:false,msg:noMsg}}return{ok:true,msg:okMsg}})}
+
+/* choice questions */
+function choices(a,opts,{multi=false,grid=false,onOk}={}){
+ const box=el('div',{class:grid?'grid two':'stack'});
+ const list=shuffle(opts).map(o=>{const b=el('button',{type:'button',class:'opt'+(grid?'':' list'),'aria-pressed':'false','data-ok':o.ok?1:0,html:(o.pic?pic(o.pic):'')+`<span>${o.t}</span>`,onclick:()=>{if(!multi)list.forEach(x=>x.b.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',multi?String(b.getAttribute('aria-pressed')!=='true'):'true');list.forEach(x=>x.b.classList.remove('bad'));sTap()}});return{b,o}});
+ box.append(...list.map(x=>x.b));a.body.append(box);
+ return()=>{const on=list.filter(x=>x.b.getAttribute('aria-pressed')==='true');if(!on.length)return{info:true,msg:'Алдымен жауабыңды таңда.'};
+  const wrong=on.filter(x=>!x.o.ok),missed=list.filter(x=>x.o.ok&&!on.includes(x));
+  if(wrong.length){wrong.forEach(x=>{x.b.classList.add('bad');x.b.setAttribute('aria-pressed','false')});return{ok:false,msg:wrong[0].o.why}}
+  if(missed.length)return{ok:false,msg:'Таңдағаның дұрыс, бірақ тағы да дұрыс жауап бар. Ойланып көр.'};
+  onOk&&onOk();return{ok:true}}}
+function quiz(a,opts,okMsg,cfg){const f=choices(a,opts,cfg);a.check(()=>{const r=f();if(r.ok)r.msg=okMsg;return r})}
+/* ---------- 20 tasks ---------- */
+const html=h=>el('div',{html:h});
+const TASKS=[
+/* 1 */{t:'Суреттерді топтастыр',topic:'Судың үш күйі',say:'Әр карточканы тиісті бағанға сүйреп апар. Карточканы басып, содан кейін бағанды бассаң да болады.',run(a){
+ const L=[['ice','Мұз','s'],['river','Өзен','l'],['snow','Қар','s'],['rain','Жаңбыр','l'],['steam','Су буы','g']];
+ a.body.append(el('div',{class:'pool','data-pool':''},...shuffle(L).map(x=>item(x[0],x[1],x[0]))),el('div',{class:'cols'},zone('s','Қатты күй'),zone('l','Сұйық күй'),zone('g','Газ тәрізді күй')));
+ dnd(a.body);placement(a,Object.fromEntries(L.map(x=>[x[0],x[2]])),'Тамаша! Мұз бен қар — қатты, өзен мен жаңбыр — сұйық, су буы — газ тәрізді күй.','Кейбір карточка басқа бағанға тиесілі. Ойлан: оны қолға ұстауға бола ма, ол аға ма, әлде ауада көзге көрінбей тарай ма?')}},
+/* 2 */{t:'Сәйкестендір',topic:'Судың күйлерінің атаулары',say:'Суреттерді судың күйлерімен сызық арқылы байланыстыр.',run(a){
+ matching(a,[{id:'s',t:'Мұз',pic:'ice'},{id:'l',t:'Су',pic:'water'},{id:'g',t:'Су буы',pic:'steam'}],[{id:'s',t:'Қатты күй'},{id:'l',t:'Сұйық күй'},{id:'g',t:'Газ тәрізді күй'}],'Дұрыс! Мұз — қатты, су — сұйық, ал су буы — газ тәрізді күйдегі су. Суреттегі ыдыстан көтерілген ақ будақ — салқындаған будан пайда болған ұсақ тамшылар. Нағыз су буы көзге көрінбейді.','Қызыл болған жұптарды қайта байланыстыр. Мұз қатты, су аққыш, ал бу ауаға тарайды.')}},
+/* 3 */{t:'Артық суретті тап',topic:'Қатты және сұйық күйді ажырату',say:'Төрт суреттің үшеуінде су бір күйде. Біреуі өзгеше. Соны тап!',run(a){
+ const w='Бұл — судың қатты күйі. Қалғандарының арасынан басқа күйдегісін ізде.';
+ quiz(a,[{t:'Мұз',pic:'ice',why:w},{t:'Қар',pic:'snow',why:w},{t:'Бұршақ',pic:'hail',why:'Бұршақ — аспаннан түсетін мұз түйіршіктері, яғни қатты күй. '},{t:'Өзен',pic:'river',ok:1}],'Дұрыс! Өзендегі су — сұйық, ал мұз, қар және бұршақ — қатты күйдегі су.',{grid:true})}},
+/* 4 */{t:'Ақиқат немесе жалған',topic:'Судың қасиеттері',say:'Әр тұжырымды мұқият оқы да, «Ақиқат» немесе «Жалған» деп белгіле.',run(a){
+ const Q=[['Таза судың түсі де, иісі де, дәмі де жоқ.',true,'Таза суды көз, мұрын және тіл арқылы сипаттап көр.'],['Су қатқанда мұзға айналып, көлемі кішірейеді.',false,'Мұздатқышқа толтырып қойылған бөтелкенің неге кернеп кететінін ойла.'],['Сұйық су өзі құйылған ыдыстың пішінін қабылдайды.',true,'Суды стақанға және тостағанға құйсақ, пішіні қандай болады?'],['Таза су қалыпты жағдайда 0 °C температурада қайнайды.',false,'0 °C — судың қататын температурасы.']];
+ const ans=[];const rows=shuffle(Q).map((q,i)=>{const row=el('div',{class:'tf','data-a':q[1]?1:0},el('p',{},q[0]));const g=el('div',{class:'row'});[['Ақиқат',true],['Жалған',false]].forEach(([n,v])=>{const b=btn(n,'opt',()=>{ans[i].v=v;$$('.opt',g).forEach(x=>x.setAttribute('aria-pressed',x===b));row.classList.remove('bad');sTap()},{'aria-pressed':'false','data-v':v?1:0});g.append(b)});row.append(g);ans[i]={q,row,v:null};return row});
+ a.body.append(el('div',{class:'stack'},...rows));
+ a.check(()=>{if(ans.some(x=>x.v===null))return{info:true,msg:'Төрт тұжырымның бәрін белгіле.'};const bad=ans.filter(x=>x.v!==x.q[1]);if(bad.length){bad.forEach(x=>x.row.classList.add('bad'));return{ok:false,msg:'Кеңес: '+bad[0].q[2]}}return{ok:true,msg:'Керемет! Таза су түссіз, иіссіз, дәмсіз және аққыш. Ол 0 °C-та қатып, көлемі ұлғаяды, ал 100 °C-та қайнайды.'}})}},
+
+/* 5 */{t:'Виртуалды тәжірибе',topic:'Күн жылуы және булану жылдамдығы',say:'Екі ыдыстың бірін күн астына, екіншісін көлеңкеге қой. Тәжірибені бастап, су деңгейін салыстыр.',run(a){
+ const bowl=(id,n)=>item(id,`<svg class="pic" viewBox="0 0 80 68"><path d="M12 14h56v38q0 10-10 10H22q-10 0-10-10z" fill="#f2fbff" stroke="#35658f" stroke-width="3"/><rect class="wl" x="15" y="26" width="50" height="33" rx="5" fill="#2f9fe6"/></svg>${n}`);
+ const sunZ=zone('sun','☀️ Күн астында',true),shZ=zone('shade','🌳 Көлеңкеде',true);sunZ.style.background='#fff0a8';shZ.style.background='#c8d6e8';
+ const board=el('div',{},el('div',{class:'stack'},el('div',{class:'pool','data-pool':''},bowl('a','А ыдысы'),bowl('b','Ә ыдысы')),el('div',{class:'grid two'},sunZ,shZ)));
+ const info=el('p',{class:'big','aria-live':'polite'},'Уақыт: 0 сағат'),q=el('div',{class:'stack'});let done=false,running=false;
+ const start=btn('▶ Тәжірибені бастау','btn blue',()=>{if(!$('.item',sunZ)||!$('.item',shZ)){a.say('info','Алдымен екі ыдысты да орнына қой: біреуі күн астына, біреуі көлеңкеге.');return}
+  running=true;start.disabled=true;board.style.pointerEvents='none';let h=0;
+  const t=every(()=>{h++;const set=(z,rate,n)=>{const lvl=Math.max(2,100-h*rate);const r=$('.wl',z);r.setAttribute('y',26+33*(1-lvl/100));r.setAttribute('height',33*lvl/100);$('span',z.querySelector('.item')).dataset.l=lvl;z.firstChild.textContent=n+': су '+Math.round(lvl)+'%'};
+   set(sunZ,9,'☀️ Күн астында');set(shZ,3,'🌳 Көлеңкеде');info.textContent='Уақыт: '+h+' сағат';
+   if(h>=8){clearInterval(t);done=true;q.hidden=false;a.say('info','Тәжірибе аяқталды. Енді төмендегі сұраққа жауап бер.')}},550)});
+ q.hidden=true;
+ a.body.append(board,el('div',{class:'row'},start),info,el('p',{class:'tag'},'Бұл — үлгі тәжірибе: уақыт пен су мөлшері жылдамдатылып көрсетілген.'),q);
+ q.append(el('h3',{},'Қай ыдыстағы су тезірек буланды?'));
+ const f=choices({body:q},[{t:'Күн астындағы ыдыстағы су',ok:1},{t:'Көлеңкедегі ыдыстағы су',why:'Қай ыдыста су аз қалғанына қара.'},{t:'Екеуі бірдей буланды',why:'Су деңгейлерін салыстыр: олар бірдей емес.'}]);
+ dnd(board);
+ a.check(()=>{if(!done)return{info:true,msg:running?'Тәжірибе аяқталғанша күте тұр.':'Алдымен тәжірибені жаса.'};const r=f();if(r.ok)r.msg='Дұрыс! Күн астындағы су көбірек жылиды, сондықтан тезірек буланады. Көлеңкедегі су да буланады, бірақ баяуырақ.';return r})}},
+/* 6 */{t:'Температураны өзгерт',topic:'Температура және булану',say:'Жүгірткіні жылжытып, суды салқындат та, қыздыр. Будың мөлшеріне назар аудар.',run(a){
+ const lab=html('').firstChild||el('div',{class:'lab'});
+ const parts=Array.from({length:24},(_,i)=>{const x=105+(i*53)%190,y=130-(i%3)*6;return`<g class="vp" ><g class="rise" style="animation-delay:-${(i*.31).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#5aa9d6" stroke-width="1.5"/></g></g>`}).join('');
+ lab.innerHTML=`<svg viewBox="0 0 400 240">${parts}<path d="M85 130h230v60q0 18-18 18H103q-18 0-18-18z" fill="#eaf8ff" stroke="#35658f" stroke-width="5"/><rect x="90" y="142" width="220" height="62" rx="12" fill="#2f9fe6"/><g id="fire"><path d="M160 236q-14-18 8-26 0 14 12 8 14 14-3 18zM225 236q-14-18 8-26 0 14 12 8 14 14-3 18z" fill="#ff8a1f"/></g></svg>`;
+ const out=el('p',{class:'big','aria-live':'polite'});let low=false,high=false;
+ const r=el('input',{type:'range',min:5,max:90,value:40,id:'temp','aria-label':'Судың температурасы'});
+ const task=el('p',{class:'tag'});
+ const upd=()=>{const v=+r.value;if(v<=20)low=true;if(v>=70)high=true;const n=Math.round(1+(v-5)/85*23);$$('.vp',lab).forEach((g,i)=>g.style.display=i<n?'':'none');$$('.rise',lab).forEach(g=>g.style.animationDuration=(4.2-(v-5)/85*3).toFixed(2)+'s');$('#fire',lab).style.opacity=Math.max(0,(v-20)/70);
+  out.textContent=`Температура: ${v} °C. Булану: ${v<30?'баяу':v<60?'орташа':'жылдам'}`;task.textContent=`${low?'✅':'⬜'} 20 °C-тан төмен тексердім   ${high?'✅':'⬜'} 70 °C-тан жоғары тексердім`};
+ r.addEventListener('input',upd);a.body.append(lab,out,r,task,el('h3',{},'Су қызған сайын булану қалай өзгереді?'));upd();
+ const f=choices(a,[{t:'Булану жылдамдайды',ok:1},{t:'Булану баяулайды',why:'Жүгірткіні оңға жылжытқанда бу көбейе ме, азая ма?'},{t:'Ештеңе өзгермейді',why:'5 °C пен 90 °C кезіндегі буды салыстыр.'}]);
+ a.check(()=>{if(!low||!high)return{info:true,msg:'Алдымен жүгірткімен суық суды да, ыстық суды да тексер.'};const x=f();if(x.ok)x.msg='Дұрыс! Су неғұрлым жылы болса, соғұрлым тез буланады. Ал салқын су да баяу буланады.';return x})}},
+/* 7 */{t:'Бос орынды толтыр',topic:'«Булану» ұғымы',say:'Керекті сөздерді бос орындарға сүйреп қой.',run(a){
+ a.body.append(el('div',{class:'pool','data-pool':''},...shuffle([['v','су буына'],['e','булану'],['x','мұзға'],['y','қату']]).map(x=>item(x[0],x[1]))),
+  el('p',{class:'text'},'Күннің жылуы әсерінен сұйық су ',zone('1','',true,'blank'),' айналады. Бұл үдеріс ',zone('2','',true,'blank'),' деп аталады.'));
+ dnd(a.body);placement(a,{v:'1',e:'2'},'Дұрыс! Күннің жылуы әсерінен сұйық су су буына айналады. Бұл үдеріс булану деп аталады.','Жылу суды мұзға айналдыра ма? Сөздерді қайта таңда.',2)}},
+/* 8 */{t:'Жағдаятты шеш',topic:'Күнделікті өмірдегі булану',say:'Айшаға көмектесейік! Жағдаятты оқып, дұрыс жауапты таңда.',run(a){
+ a.body.append(el('div',{class:'row',html:pic('clothes')}),el('p',{},'Айша жуылған киімдерін далаға іліп қойды. Біраз уақыттан кейін киімдер кеуіп қалды. Киімдегі су қайда кетті?'));
+ quiz(a,[{t:'Су буға айналып, ауаға тарады',ok:1},{t:'Су киімнің ішінде жасырынып қалды',why:'Егер су киімде қалса, киім дымқыл болар еді.'},{t:'Су мүлдем жоқ болып кетті',why:'Су із-түзсіз жоғалмайды, ол тек басқа күйге ауысады.'},{t:'Су мұзға айналды',why:'Мұзға айналу үшін суық керек. Мұнда киім жылыда кепті.'}],'Дұрыс! Түсіндірмесі: Күн жылуы мен жел киімдегі суды буландырды. Су көзге көрінбейтін буға айналып, ауаға тарады. Ыстық әрі желді күні киім тезірек кебеді.')}},
+
+/* 9 */{t:'Бұлтты құрастыр',topic:'Бұлттың пайда болу реті',say:'Бұлт қалай пайда болады? Карточкаларды 1-ден 4-ке дейін дұрыс ретпен орналастыр.',run(a){
+ const L=[['1','Су буы','steam'],['2','Салқындау','snow'],['3','Ұсақ су тамшылары','mirror'],['4','Бұлт','']];
+ const cards=shuffle(L).map(x=>{const c=item(x[0],x[1],x[2]||null);if(!x[2])c.insertAdjacentHTML('afterbegin',`<svg class="pic" viewBox="0 0 80 68">${cloud(40,32,.8,'#c5def2')}</svg>`);if(x[0]==='3')$('svg',c).innerHTML=dropPath(22,28,1.1)+dropPath(46,44,.9)+dropPath(57,22,1);return c});
+ a.body.append(el('div',{class:'pool','data-pool':''},...cards),el('div',{class:'order'},...[1,2,3,4].map(n=>zone(String(n),n+'-қадам',true))));
+ dnd(a.body);placement(a,{1:'1',2:'2',3:'3',4:'4'},'Тамаша! Жылы ауамен су буы жоғары көтеріледі, биікте салқындайды, ұсақ тамшыларға (өте суықта мұз кристалдарына) айналады. Олардың жиынтығы — бұлт.','Бәрі судың буға айналып, жоғары көтерілуінен басталады. Биікте ауа салқын болады. Содан кейін не болады?')}},
+/* 10 */{t:'Интерактивті тәжірибе',topic:'Салқын бетте тамшылардың пайда болуы',say:'Стақанға мұздай су құй да, оның сыртына не болатынын бақыла.',run(a){
+ const lab=el('div',{class:'lab'});
+ const drops=Array.from({length:30},(_,i)=>{const row=i%10,x=(i%2?150:225)+((i*37)%28),y=85+row*13+(i%3)*4;return`<g class="dw" style="opacity:0;transition:opacity .6s ${(i*.1).toFixed(1)}s">${dropPath(x,y,.55+(i%3)*.15,'#0f7fd0')}</g>`}).join('');
+ lab.innerHTML=`<svg viewBox="0 0 400 250"><path d="M135 40h130l-14 190H149z" fill="#fff" fill-opacity=".7" stroke="#35658f" stroke-width="5"/><g id="cold" style="opacity:0;transition:opacity .8s"><path d="M141 75h118l-11 151h-96z" fill="#79c8f2"/><g fill="#e8f8ff" stroke="#2d7fb8" stroke-width="2"><rect x="163" y="82" width="30" height="28" rx="5" transform="rotate(-12 178 96)"/><rect x="207" y="95" width="30" height="28" rx="5" transform="rotate(15 222 109)"/></g></g>${drops}</svg>`;
+ let done=false;const q=el('div',{class:'stack'});q.hidden=true;
+ const b=btn('🧊 Мұздай су құю','btn blue',()=>{b.disabled=true;$('#cold',lab).style.opacity=1;$$('.dw',lab).forEach(d=>d.style.opacity=1);later(()=>{done=true;q.hidden=false},3600)});
+ a.body.append(lab,el('div',{class:'row'},b),q);q.append(el('h3',{},'Стақанның сыртындағы тамшылар қайдан пайда болды?'));
+ const f=choices({body:q},[{t:'Ауадағы су буы салқын стақанға тиіп, тамшыға айналды',ok:1},{t:'Стақанның ішіндегі су шыныдан сыртқа сіңіп шықты',why:'Шыны суды өткізбейді. Стақанның айналасында не бар екенін ойла.'},{t:'Стақанның үстіне жаңбыр жауды',why:'Тәжірибе бөлме ішінде жасалды, жаңбыр жауған жоқ.'}]);
+ a.check(()=>{if(!done)return{info:true,msg:'Алдымен стақанға мұздай су құйып, тамшылардың пайда болуын күт.'};const x=f();if(x.ok)x.msg='Дұрыс! Ауада көзге көрінбейтін су буы бар. Ол салқын бетке тигенде суып, сұйық тамшыларға айналады. Бұл — конденсация.';return x})}},
+/* 11 */{t:'Ғылыми детектив',topic:'Конденсация мысалдарын тану',say:'Детектив, конденсация құбылысы бейнеленген суреттердің барлығын тап! Ол біреу ғана емес.',run(a){
+ quiz(a,[{t:'Таңертең шөпке түскен шық',pic:'dew',ok:1},{t:'Ыстық душтан кейін терлеген айна',pic:'mirror',ok:1},{t:'Күн астында кеуіп жатқан киім',pic:'clothes',why:'Киім кепкенде су буға айналады. Бұл — булану.'},{t:'Еріп жатқан мұз',pic:'melt',why:'Мұздың суға айналуы — еру. Конденсацияда бу суға айналады.'}],'Керемет детектив! Шық та, айнадағы тамшылар да су буының салқын бетте тамшыға айналуынан пайда болады.',{grid:true,multi:true})}},
+/* 12 */{t:'Құпия сөз',topic:'«Конденсация» ұғымы',say:'Әріптерден құпия ғылыми сөзді құрастыр. Қате тұрған әріпті басып, қайтарып ала аласың.',run(a){
+ const W='КОНДЕНСАЦИЯ';let letters=shuffle([...W]);const slots=Array(11).fill(null);
+ const sl=el('div',{class:'slots'}),pool=el('div',{class:'pool letters'});
+ const bs=letters.map((c,i)=>btn(c,'',()=>{const k=slots.indexOf(null);if(k<0)return;slots[k]=i;sTap();draw()}));pool.append(...bs);
+ function draw(){sl.replaceChildren(...slots.map((v,k)=>btn(v===null?'':letters[v],'',()=>{slots[k]=null;draw()},{'aria-label':v===null?`${k+1}-орын бос`:letters[v]})));bs.forEach((b,i)=>b.disabled=slots.includes(i))}
+ draw();a.body.append(el('p',{class:'tag'},'Көмек: су буының сұйық суға айналу үдерісі. Сөзде 11 әріп бар.'),sl,pool,el('div',{class:'row'},btn('Тазалау','btn white',()=>{slots.fill(null);draw()})));
+ a.check(()=>{if(slots.includes(null))return{info:true,msg:'Барлық әріпті орнына қой.'};if(slots.map(i=>letters[i]).join('')!==W){let k=0;while(letters[slots[k]]===W[k])k++;for(let j=k;j<11;j++)slots[j]=null;draw();return{ok:false,msg:'Дұрыс басталған бөлігін қалдырдым. Сөз «КОН» деп басталады. Жалғастырып көр!'}}return{ok:true,msg:'КОНДЕНСАЦИЯ — су буының салқындап, сұйық су тамшыларына айналу үдерісі.'}})}},
+
+/* 13 */{t:'Жауын-шашынды таны',topic:'Жауын-шашын түрлері',say:'Үш анимацияны бақыла да, әрқайсысының астына дұрыс атауын қой.',run(a){
+ const sc=k=>{const pts=[[25,40],[50,55],[75,38],[100,52],[38,70],[88,72],[62,34]];const f=k==='r'?particles('fall',pts,(x,y)=>`<path d="M${x} ${y}l-4 13" stroke="#1678c9" stroke-width="3.5" stroke-linecap="round"/>`):k==='s'?particles('snowf',pts,(x,y)=>flake(x,y,.9)):particles('fall',pts,(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#2d7fb8" stroke-width="2"/>`);
+  return`<svg viewBox="0 0 125 150" style="width:100%;max-width:170px;border-radius:12px;pointer-events:none"><rect width="125" height="150" fill="${k==='s'?'#8fb4d6':'#bfe4f8'}"/>${f}${cloud(62,26,.9,k==='h'?'#566f91':k==='r'?'#8ea9c6':'#e8f1f8')}</svg>`};
+ const zs=shuffle(['r','s','h']).map((k,i)=>{const z=zone(k,(i+1)+'-анимация',true);z.prepend(html(sc(k)));if(k)z.firstChild.style.cssText='display:flex;justify-content:center;width:100%;pointer-events:none';return z});
+ a.body.append(el('div',{class:'pool','data-pool':''},...shuffle([['r','Жаңбыр'],['s','Қар'],['h','Бұршақ']]).map(x=>item(x[0],x[1]))),el('div',{class:'cols'},...zs));
+ dnd(a.body);placement(a,{r:'r',s:'s',h:'h'},'Дұрыс! Жаңбыр — су тамшылары. Қар — бұлтта пайда болатын мұз кристалдарынан тұратын ұлпалар. Бұршақ — биік найзағайлы бұлтта түзіліп, көбіне жылы мезгілде жауатын мұз түйіршіктері.','Пішініне қара: тамшы ұзынша, қар ұлпасы сәулелі, ал бұршақ — домалақ мұз.')}},
+/* 14 */{t:'Ауа райын басқар',topic:'Температура және жаңбыр мен қар',say:'Жүгірткімен бұлт пен жер арасындағы ауаның температурасын өзгерт. Содан кейін үш жағдайға жауап бер.',run(a){
+ const lab=el('div',{class:'lab'});const out=el('p',{class:'big','aria-live':'polite'});
+ const r=el('input',{type:'range',min:-20,max:25,value:10,id:'wtemp','aria-label':'Ауа температурасы'});let mode='';
+ const upd=()=>{const v=+r.value,m=v>0?'r':'s';out.textContent=`${v>0?'+':''}${v} °C: ${v>0?'жаңбыр':'қар'} жаууы мүмкін`;
+  if(m!==mode){mode=m;const pts=[[110,80],[150,100],[190,85],[230,105],[270,78],[170,130],[250,135],[130,125]];lab.innerHTML=`<svg viewBox="0 0 400 230"><rect width="400" height="230" fill="${m==='r'?'#bfe4f8':'#93b6d8'}"/><path d="M0 200q100-24 200-5t200-8v43H0z" fill="${m==='r'?'#58bf5b':'#f4faff'}"/>${particles(m==='r'?'fall':'snowf',pts,(x,y)=>m==='r'?dropPath(x,y,.9):flake(x,y,1.1))}${cloud(200,48,1.7,m==='r'?'#7f9bbd':'#e6eff8')}</svg>`}};
+ r.addEventListener('input',upd);upd();a.body.append(lab,out,r,el('p',{class:'tag'},'Жеңілдетілген үлгі: бұлттан жерге дейін ауа 0 °C-тан жылы болса — жаңбыр, суық болса — қар жауады. Бұлт болғанымен, жауын-шашын әрдайым жаумайды.'));
+ const Q=[['Мамыр айы. Бұлттан жерге дейін ауа жылы: +15 °C.','r'],['Қаңтар айы. Бұлттан жерге дейін ауа аязды: −12 °C.','s'],['Қараша айы. Күн суытып, ауа −4 °C болды.','s']];
+ const ans=Q.map(q=>{const o={q,v:null};o.row=el('div',{class:'tf','data-a':q[1]},el('p',{},q[0]));const g=el('div',{class:'row'});[['🌧 Жаңбыр','r'],['❄ Қар','s']].forEach(([n,v])=>{const b=btn(n,'opt',()=>{o.v=v;$$('.opt',g).forEach(x=>x.setAttribute('aria-pressed',x===b));o.row.classList.remove('bad');sTap()},{'aria-pressed':'false','data-v':v});g.append(b)});o.row.append(g);return o});
+ a.body.append(el('div',{class:'stack'},...ans.map(x=>x.row)));
+ a.check(()=>{if(ans.some(x=>!x.v))return{info:true,msg:'Үш жағдайдың бәріне жауап бер.'};const bad=ans.filter(x=>x.v!==x.q[1]);if(bad.length){bad.forEach(x=>x.row.classList.add('bad'));return{ok:false,msg:'Жүгірткіні сол температураға қойып, не жауатынын тексер.'}}return{ok:true,msg:'Дұрыс! Жылы ауада жаңбыр, ал 0 °C-тан суық ауада қар жаууы мүмкін.'}})}},
+/* 15 */{t:'Лабиринт',topic:'Судың аспаннан өзенге дейінгі жолы',say:'Мені бұлттан өзенге жеткіз! Жолда 1, 2, 3 белгілерін ретімен жина. Бағыттауыш батырмаларды, пернетақтаны немесе көрші шаршыны басуды қолдан.',run(a){
+ const M=['C..#...','##.#.#.','...1.#.','.####..','.....#.','####.2.','...#.##','.#...3.','.#####.','RRRRRRR'];
+ const names={1:'Жауын-шашын: тамшы бұлттан жерге жауды.',2:'Жер бетімен ағу: су еңіспен төмен қарай ақты.',3:'Топыраққа сіңу: су жерге сіңіп, жер асты суына қосылды. Енді өзенге бар!'};
+ let x=0,y=0,next=1,over=false;const g=el('div',{class:'maze',role:'group','aria-label':'Лабиринт'}),note=el('div',{class:'fb info','aria-live':'polite'},'Бастау: бұлт. Бірінші мақсат — 1-белгі.');
+ const cells=M.map((row,j)=>[...row].map((c,i)=>btn('','cell',()=>{if(Math.abs(i-x)+Math.abs(j-y)===1)move(i-x,j-y)},{'data-p':i+','+j,'aria-label':c==='#'?'Қабырға':`${j+1}-қатар, ${i+1}-баған`})));g.append(...cells.flat());
+ function draw(){M.forEach((row,j)=>[...row].forEach((c,i)=>{const e=cells[j][i];e.style.background=c==='#'?(j<3?'#6f8fb3':'#8d5f38'):c==='R'?'#2796df':j<3?'#d9f3ff':j<7?'#bde79a':'#e8cfa2';let h='';
+  if(i===x&&j===y)h=tamshy().replace('class="tam"','');else if('123'.includes(c))h=`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${+c<next?'#2fae5e':'#ffcf33'}" stroke="#0b2e6f" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#0b2e6f">${+c<next?'✓':c}</text></svg>`;else if(c==='C')h=`<svg viewBox="-48 -36 96 66">${cloud(0,0,1,'#9fc0de')}</svg>`;else if(c==='R')h='<svg viewBox="0 0 24 24"><path d="M2 13q5-6 10 0t10 0" fill="none" stroke="#cdeeff" stroke-width="2.5"/></svg>';e.innerHTML=h}))}
+ function move(dx,dy){if(over||a.locked())return;const i=x+dx,j=y+dy,c=M[j]&&M[j][i];if(!c||c==='#'){tone([180],'triangle');return}
+  if(c==='R'&&next<4){note.textContent=`Өзенге жетпес бұрын ${next}-белгіні жина.`;return}
+  x=i;y=j;sTap();if('123'.includes(c)){if(+c===next){note.textContent=c+'. '+names[c];next++;tone([660,880])}else if(+c>next)note.textContent=`Алдымен ${next}-белгіні жина.`}
+  draw();if(c==='R'){over=true;note.textContent='Өзенге жеттік!';a.win('Тамаша жол! Су бұлттан жауын-шашын болып түседі, жер бетімен ағады және топыраққа сіңіп, өзенге жетеді.')}}
+ const key=e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();move(...d)}};addEventListener('keydown',key);cleanups.push(()=>removeEventListener('keydown',key));
+ let s=null;g.addEventListener('pointerdown',e=>s=[e.clientX,e.clientY]);g.addEventListener('pointerup',e=>{if(!s)return;const dx=e.clientX-s[0],dy=e.clientY-s[1];s=null;if(Math.hypot(dx,dy)>28)Math.abs(dx)>Math.abs(dy)?move(Math.sign(dx),0):move(0,Math.sign(dy))});
+ const pb=(t,l,dx,dy,col,row)=>{const b=btn(t,'btn white',()=>move(dx,dy),{'aria-label':l,'data-dir':l});b.style.gridColumn=col;b.style.gridRow=row;return b};
+ a.body.append(note,g,el('div',{class:'pad'},pb('▲','Жоғары',0,-1,2,1),pb('◀','Солға',-1,0,1,2),pb('▼','Төмен',0,1,2,2),pb('▶','Оңға',1,0,3,2)));draw()}},
+/* 16 */{t:'Себеп пен салдар',topic:'Табиғи құбылыстардың себебі мен салдары',say:'Сол жақта — себеп, оң жақта — салдар. Дұрыс жұптарды байланыстыр.',run(a){
+ const P=[['a','Көктемде қар ериді','Өзендерге су қосылады'],['b','Күн суды жылытады','Су буланып, ауаға көтеріледі'],['c','Су буы биікте салқындайды','Бұлт пайда болады'],['d','Бұлттағы тамшылар ірілеп, ауырлайды','Жаңбыр жауады']];
+ matching(a,shuffle(P).map(p=>({id:p[0],t:p[1]})),P.map(p=>({id:p[0],t:p[2]})),'Дұрыс! Табиғатта бір құбылыс екіншісіне себеп болады. Осылай су үздіксіз қозғалыста жүреді.','«Бұл болғаннан кейін не болады?» деп сұрақ қойып көр.')}},
+
+/* 17 */{t:'Су айналымын құрастыр',topic:'Су айналымының тұтас сызбасы',say:'Төрт үдерістің атауын картадағы тиісті орынға қой.',run(a){
+ const arrow=(d)=>`<path d="${d}" fill="none" stroke="#0b2e6f" stroke-width="5" stroke-linecap="round" marker-end="url(#ah)" stroke-dasharray="9 8"/>`;
+ const map=el('div',{class:'cyc',html:landscape(animParts()+`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0l10 5-10 5z" fill="#0b2e6f"/></marker></defs>${arrow('M55 235Q55 120 125 80')}${arrow('M225 50Q255 30 275 42')}${arrow('M355 90Q375 150 340 190')}${arrow('M300 320Q240 345 170 325')}`)});
+ [['1',24,48],['2',42,14],['3',76,36],['4',62,86]].forEach(([id,x,y])=>{const z=zone(id,id+'-орын',true);z.style.left=x+'%';z.style.top=y+'%';map.append(z)});
+ a.body.append(el('div',{class:'pool','data-pool':''},...shuffle([['1','Булану'],['2','Конденсация'],['3','Жауын-шашын'],['4','Судың жиналуы']]).map(x=>item(x[0],x[1]))),map);
+ dnd(a.body);placement(a,{1:'1',2:'2',3:'3',4:'4'},'Керемет! Булану → конденсация → жауын-шашын → судың жиналуы. Содан кейін бәрі қайта басталады.','Теңізден аспанға көтерілу — бір үдеріс, бұлттың түзілуі — екінші, жерге жауу — үшінші, ал өзен мен теңізге жиналу — төртінші.')}},
+/* 18 */{t:'Қатені тап',topic:'Су айналымындағы бағыттар мен атаулар',say:'Бұл сызбада 3 қате бар! Атауларды және сары шеңбердегі бағыт көрсеткіштерін тексер. Қатені бассаң, түзету жолдары шығады.',run(a){
+ const map=el('div',{class:'cyc',html:landscape(animParts())});const panel=el('div',{class:'stack','aria-live':'polite'});const count=el('p',{class:'big'},'Түзетілген қате: 0 / 3');let fixed=0;
+ const names=['Булану','Конденсация','Жауын-шашын','Судың жиналуы'];const dirs={'↑':'жоғары','↓':'төмен','↗':'тауға қарай өрге','↙':'теңізге қарай төмен'};
+ const E=[{id:'ev',x:20,y:57,v:'Булану'},{id:'evA',x:12,y:70,v:'↓',fix:'↑',o:['↑','↓'],why:'Буланған су қай бағытқа қозғалады?'},
+  {id:'co',x:42,y:15,v:'Жауын-шашын',fix:'Конденсация',o:names,why:'Мұнда бұлт түзіліп жатыр.'},{id:'pr',x:76,y:34,v:'Жауын-шашын'},{id:'prA',x:90,y:23,v:'↓'},
+  {id:'col',x:74,y:93,v:'Судың жиналуы'},{id:'rvA',x:56,y:79,v:'↗',fix:'↙',o:['↗','↙'],why:'Өзен суы әрдайым биіктен төмен қарай ағады.'}];
+ E.forEach(e=>{const isA=e.v.length===1;const m=btn(e.v,'mk'+(isA?' arrow':''),()=>{if(a.locked()||m.classList.contains('fixed'))return;sTap();panel.replaceChildren();
+   if(!e.fix){a.miss('Бұл жерде қате жоқ. Басқа белгілерді тексер.');return}a.clear();
+   panel.append(el('h3',{},isA?'Дұрыс бағытты таңда:':'Дұрыс атауды таңда:'),el('div',{class:'row'},...shuffle(e.o).filter(o=>o!==e.v).concat(isA?[]:[]).map(o=>btn(isA?o+' '+dirs[o]:o,'btn white',()=>{if(o===e.fix){m.textContent=o;m.classList.add('fixed');if(isA)m.setAttribute('aria-label','Бағыт: '+dirs[o]);panel.replaceChildren();fixed++;count.textContent=`Түзетілген қате: ${fixed} / 3`;tone([660,880]);if(fixed===3)a.win('Үш қатенің бәрін таптың! Су жоғары буланады, биікте конденсацияланады, жауын болып төмен түседі және өзенмен төмен ағып, теңізге жиналады.')}else a.miss(e.why)},{'data-fix':o}))))},{'data-e':e.id,'aria-label':isA?'Бағыт: '+dirs[e.v]:e.v});m.style.left=e.x+'%';m.style.top=e.y+'%';map.append(m)});
+ a.body.append(count,map,panel)}},
+/* 19 */{t:'Экологиялық миссия',topic:'Суды үнемдеу және қорғау',say:'Су — баға жетпес байлық. Табиғатты қорғауға көмектесетін барлық әрекетті таңда.',run(a){
+ quiz(a,[{t:'Тіс тазалағанда шүмекті жауып қою',ok:1},{t:'Шүмектен су тамшылап тұрса, ересектерге айту',ok:1},{t:'Гүлдерді кешке, күн қайтқанда суару',ok:1},{t:'Өзен жағасындағы қоқысты жинап, қоқыс жәшігіне салу',ok:1},{t:'Ыдыс жуғанда суды тоқтаусыз ағызып қою',why:'Бос ағып жатқан таза су ысырап болады.'},{t:'Көлікті өзеннің жағасында жуу',why:'Жуғыш заттар мен май өзенді ластайды.'},{t:'Ескірген дәрі мен бояуды суға төгу',why:'Бұл суды улайды, балықтар мен өсімдіктерге зиян келтіреді.'}],'Миссия орындалды! Суды үнемдеу және таза ұстау — әрқайсымыздың қолымыздан келеді. Кешке суарғанда су аз буланып, өсімдікке көбірек тиеді.',{multi:true})}},
+/* 20 */{t:'Ғылыми қорытынды',topic:'Күннің су айналымындағы рөлі',say:'Соңғы сынақ! Ғалым сияқты ойланып, дұрыс тұжырымды таңда.',run(a){
+ a.body.append(el('h3',{},'«Егер Күн Жер бетін жылытпаса, табиғаттағы су айналымы қалай өзгерер еді?»'));
+ quiz(a,[{t:'Булану қатты баяулап, бұлт пен жауын-шашын өте азаяр еді. Судың көбі қатып, айналым тоқтап қалуға жақындар еді.',ok:1},{t:'Жаңбыр бұрынғыдан да жиі жауар еді.',why:'Жаңбыр жауу үшін алдымен су буланып, бұлт түзілуі керек. Буландыратын жылу қайдан келеді?'},{t:'Ештеңе өзгермес еді, өйткені су өздігінен айнала береді.',why:'Су айналымын қозғайтын негізгі күш — Күн энергиясы.'},{t:'Су тезірек буланып, бұлт көбейер еді.',why:'Жылу азайса, булану да баяулайды.'}],'Дұрыс! Толық түсіндірме: Күн — су айналымының «қозғалтқышы». Оның жылуы мұхит, көл, өзен суын буландырады. Бу көтеріліп, салқындап, бұлт түзеді, одан жауын-шашын жауады, су қайта жиналады. Күн жылытпаса, Жер қатты суып, судың көбі мұзға айналар еді. Булану өте аз болып, жаңбыр жаумай, айналым тоқтауға жақындар еді.')}}
+];
+/* ---------- screens ---------- */
+const app=$('#app');let view='home',curStage=0;
+function hud(){const h=$('#hud');h.hidden=view==='home';const n=Object.keys(S.solved).length,p=[...Array(20).keys()].filter(i=>S.solved[i]||S.skipped[i]).length;
+ $('#hName').textContent=S.name;$('#hScore').textContent=`★ ${score()} балл`;$('#hStage').textContent=`${curStage+1}/5 кезең`;
+ $('#hBar i').style.width=p/20*100+'%';$('#hBar').setAttribute('aria-valuenow',p);$('#hBar').title=`${p}/20 тапсырма өтілді, ${n} дұрыс`;
+ const b=$('#bSound');b.textContent=S.sound?'🔊':'🔇';b.setAttribute('aria-label',S.sound?'Дыбысты өшіру':'Дыбысты қосу');b.title=b.getAttribute('aria-label');b.setAttribute('aria-pressed',S.sound);
+ const hb=$('#homeSound');if(hb)hb.textContent=S.sound?'🔊 Дыбыс қосулы':'🔇 Дыбыс өшірулі'}
+function toggleSound(){S.sound=!S.sound;save();hud();if(!S.sound&&synth)synth.cancel();sTap()}
+function screen(name,...kids){cleanups.forEach(f=>f());cleanups=[];if(synth)synth.cancel();confettiRun++;view=name;app.replaceChildren(...kids);hud();scrollTo(0,0)}
+function stageMap(){return el('ol',{class:'map','aria-label':'Саяхат картасы'},...STAGES.map((s,i)=>{const done=stagePassed(i),n=stageSolved(i);return el('li',{},el('button',{type:'button',class:'stop'+(done?' done':unlocked(i)&&S.name?' now':''),'data-stage':i,disabled:!S.name||!unlocked(i),onclick:()=>openStage(i)},el('b',{},String(i+1)),el('span',{},s.name,el('br'),el('small',{},!S.name?'4 тапсырма':!unlocked(i)?'🔒 Жабық':`${n*5} / 20 балл`))))}))}
+const INFO={ev:['Булану','Күн суды жылытады. Сұйық су буға айналып, жоғары көтеріледі.'],co:['Конденсация','Биікте су буы салқындап, ұсақ тамшыларға айналады. Олардан бұлт түзіледі.'],pr:['Жауын-шашын','Бұлттағы тамшылар мен мұз кристалдары ірілегенде жаңбыр, қар немесе бұршақ жауады.'],col:['Судың жиналуы','Су өзенге, көлге, мұхитқа және жер астына жиналады. Айналым қайта басталады.']};
+function interactiveMap(){const cap=el('p',{'aria-live':'polite'},'Картадағы белгілерді басып, су айналымымен таныс.');const m=el('div',{class:'cyc',html:landscape(animParts())});
+ [['ev',17,62],['co',42,29],['pr',79,38],['col',66,91]].forEach(([k,x,y])=>{const b=btn(INFO[k][0],'hot',()=>{$$('.hot',m).forEach(h=>h.setAttribute('aria-pressed',h===b));cap.textContent=INFO[k][0]+'. '+INFO[k][1];sTap();speak(cap.textContent)},{'aria-pressed':'false'});b.style.left=x+'%';b.style.top=y+'%';m.append(b)});
+ return el('section',{class:'card'},el('h2',{},'Су айналымының картасы'),m,cap)}
+function home(){curStage=0;
+ const input=el('input',{type:'text',id:'student',maxlength:50,placeholder:'Мысалы: Серікқызы Аружан',autocomplete:'name'});input.value=S.name;
+ const err=el('p',{role:'alert',style:'color:#b0321f'});
+ const has=S.name&&(Object.keys(S.solved).length||Object.keys(S.skipped).length);
+ const go=reset=>{const n=input.value.trim().replace(/\s+/g,' ');if(n.length<2){err.textContent='Саяхатты бастау үшін аты-жөніңді жаз.';input.focus();return}if(reset||(has&&n!==S.name)){const snd=S.sound;S=fresh();S.sound=snd}S.name=n;save();sGood();has&&!reset&&S.name===n&&allPassed()?finishFlow():mapScreen()};
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')go(false)});
+ screen('home',
+  el('div',{class:'hero'},el('h1',{},'Тамшының таңғажайып саяхаты'),el('p',{},'Жаратылыстану · 4-сынып · Табиғаттағы су айналымы')),
+  guide('Сәлем, жас зерттеуші! Менің атым – Тамшы. Сен судың аспанға қалай көтерілетінін, бұлттың қалай пайда болатынын және жаңбырдың неліктен жауатынын білесің бе? Менің саяхатыма қосылып, табиғаттың құпиясын бірге ашайық!'),
+  el('section',{class:'card'},el('label',{for:'student'},'Аты-жөнің',input),err,el('div',{class:'row'},btn(has?'Саяхатты жалғастыру':'Саяхатты бастау','btn',()=>go(false),{id:'start'}),has?confirmBtn('Басынан бастау',()=>go(true)):null,btn('','btn white',toggleSound,{id:'homeSound'}))),
+  el('section',{class:'card'},el('h2',{},'Бес аялдамалы саяхат'),stageMapPreview()),
+  interactiveMap());}
+function stageMapPreview(){const m=stageMap();$$('button',m).forEach(b=>{b.disabled=true;b.style.opacity=1});return m}
+function confirmBtn(label,fn){let armed=false;const b=btn(label,'btn white',()=>{if(!armed){armed=true;b.textContent='Нәтиже өшеді. Растау үшін тағы бас';later(()=>{armed=false;b.textContent=label},4000);return}fn()});return b}
+function mapScreen(){const nx=[0,1,2,3,4].find(i=>!stagePassed(i));curStage=nx??4;
+ screen('map',guide(nx===undefined?'Барлық аялдамадан өттің! Қалаған кезеңге оралып, өткізіп жіберген тапсырмаларды орындай аласың.':`${S.name}, саяхат картасы дайын. ${nx+1}-аялдама: «${STAGES[nx].name}».`),
+ el('section',{class:'card'},el('h2',{},'Саяхат картасы'),stageMap(),el('div',{class:'row'},nx===undefined?btn('Қорытындыға өту','btn',finishFlow,{id:'toEnd'}):btn(`${nx+1}-кезеңге өту`,'btn',()=>openStage(nx),{id:'goStage'}),btn('Басты бет','btn white',home))),interactiveMap())}
+function openStage(s){curStage=s;const i=stageIds(s).find(k=>!S.solved[k]&&!S.skipped[k])??stageIds(s).find(k=>!S.solved[k]);
+ if(i!==undefined&&stageSolved(s)===0&&!stagePassed(s))screen('stage',guide(`${s+1}-кезең: «${STAGES[s].name}». Мақсатымыз: ${STAGES[s].goal}`),el('section',{class:'card',style:'align-items:center;text-align:center'},html(pic(STAGES[s].icon).replace('class="pic"','style="width:150px;height:128px"')),el('h2',{},STAGES[s].name),el('p',{},'4 тапсырма · 20 балл'),btn('Бастау','btn',()=>openTask(i),{id:'begin'})));
+ else openTask(i??s*4)}
+function openTask(id){const s=id/4|0,T=TASKS[id];curStage=s;
+ const body=el('div',{class:'stack',id:'taskBody'}),fb=el('div',{'aria-live':'polite'}),actions=el('div',{class:'row'});let locked=!!S.solved[id],checkFn=null,busy=false;
+ function say(kind,msg){const mood=kind==='ok'?'happy':kind==='no'?'sad':'think';fb.replaceChildren(el('div',{class:'fb '+kind},html(tamshy(mood)),el('div',{},el('strong',{},kind==='ok'?'Дұрыс! +5 балл':kind==='no'?'Әзірге дұрыс емес. Тағы байқап көр!':'Тамшының кеңесі'),el('p',{},msg))));fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ function miss(msg){S.mistakes[id]=(S.mistakes[id]||0)+1;save();sBad();say('no',msg);speak(msg)}
+ function win(msg){if(locked)return;locked=true;const first=!S.solved[id];S.solved[id]=true;delete S.skipped[id];save();hud();say('ok',msg);sGood();later(()=>speak(msg),600);const r=fb.getBoundingClientRect();stars(innerWidth/2,Math.min(innerHeight-80,Math.max(120,r.top)));body.inert=true;nav()}
+ function nav(){const ids=stageIds(s),rest=ids.find(k=>k>id&&!S.solved[k]&&!S.skipped[k])??ids.find(k=>!S.solved[k]&&!S.skipped[k]);
+  actions.replaceChildren(rest!==undefined?btn('Келесі тапсырма →','btn green',()=>openTask(rest),{id:'next'}):btn('Кезеңді аяқтау →','btn green',()=>stageEnd(s),{id:'next'}))}
+ const api={body,say,miss,win,locked:()=>locked,clear:()=>fb.replaceChildren(),check(fn){checkFn=fn}};
+ const steps=el('nav',{class:'steps','aria-label':'Кезең тапсырмалары'},...stageIds(s).map(k=>btn(S.solved[k]?'✓':String(k+1),S.solved[k]?'done':'',()=>openTask(k),{'aria-current':k===id?'step':null,'aria-label':`${k+1}-тапсырма`})));
+ screen('task',steps,guide(T.say),el('section',{class:'card'},el('p',{class:'tag'},`${s+1}-кезең «${STAGES[s].name}» · ${id+1}-тапсырма · 5 балл`),el('h2',{},T.t),body,fb,actions));
+ if(locked){body.replaceChildren(el('p',{},'Бұл тапсырманы орындадың. Ол үшін 5 балл есептелді, қайта балл берілмейді.'));steps.querySelector('[aria-current]').classList.add('done');nav();return}
+ T.run(api);
+ const skip=btn(S.skipped[id]?'Кейінірек ораламын →':'Өткізіп жіберу','btn white',()=>{S.skipped[id]=true;save();const ids=stageIds(s),rest=ids.find(k=>k>id&&!S.solved[k]&&!S.skipped[k])??ids.find(k=>!S.solved[k]&&!S.skipped[k]);rest!==undefined?openTask(rest):stageEnd(s)},{id:'skip'});
+ if(checkFn)actions.append(btn('Тексеру','btn blue',()=>{if(locked||busy)return;const r=checkFn();if(r.info){say('info',r.msg);return}if(r.ok)win(r.msg);else{miss(r.msg);busy=true;later(()=>busy=false,950)}},{id:'check'}));
+ actions.append(skip)}
+function badgeSvg(i){return`<svg viewBox="0 0 84 96" aria-hidden="true"><path d="M24 52L12 92l16-7 9 11 8-36zM60 52l12 40-16-7-9 11-8-36z" fill="#0b2e6f"/><circle cx="42" cy="38" r="35" fill="#ffcf33" stroke="#e09b00" stroke-width="4"/><circle cx="42" cy="38" r="26" fill="${STAGES[i].color}"/><g transform="translate(20 19) scale(.55)">${i===4?'<path d="M40 6l10 22 24 3-18 16 5 24-21-12-21 12 5-24L6 31l24-3z" fill="#fff"/>':PIC[STAGES[i].icon]}</g></svg>`}
+const badgeEl=(i,on)=>el('div',{class:'badge'+(on?'':' off')},html(badgeSvg(i)),el('span',{},STAGES[i].badge));
+function stageEnd(s){curStage=s;const got=stageSolved(s)===4;
+ const nextBtn=s<4?(unlocked(s+1)?btn(`${s+2}-кезеңге өту →`,'btn',()=>openStage(s+1),{id:'nextStage'}):btn('Саяхат картасы','btn',mapScreen,{id:'nextStage'})):(allPassed()?btn('Рефлексияға өту →','btn',reflection,{id:'nextStage'}):btn('Саяхат картасы','btn',mapScreen,{id:'nextStage'}));
+ const left=stageIds(s).find(k=>!S.solved[k]);
+ screen('stageEnd',guide(got?`Құттықтаймын! Сен «${STAGES[s].badge}» белгісін алдың!`:'Кезең аяқталды. Белгіні алу үшін қалған тапсырмаларды орында.',got?'happy':'think'),
+  el('section',{class:'card',style:'align-items:center;text-align:center'},el('h2',{},`${s+1}-кезең: ${stageSolved(s)*5} / 20 балл`),badgeEl(s,got),el('div',{class:'row'},nextBtn,left!==undefined?btn('Қалған тапсырманы орындау','btn white',()=>openTask(left),{id:'redo'}):null)));
+ if(got){sGood();confetti(3000)}}
+const finishFlow=()=>S.reflect?results():reflection();
+function reflection(){curStage=4;let mood=S.reflect?.mood||null;
+ const msg=el('p',{role:'alert',style:'color:#b0321f'});
+ const M=[['happy','Күлімдеген тамшы','Барлығын түсіндім'],['think','Ойланып тұрған тамшы','Әлі де сұрағым бар'],['sad','Мұңайған тамшы','Маған көмек қажет']];
+ const g=el('div',{class:'grid moods'},...M.map(m=>{const b=el('button',{type:'button',class:'opt','aria-pressed':mood===m[0],'data-m':m[0],html:tamshy(m[0])+`<span>${m[2]}</span>`,'aria-label':m[1]+': '+m[2],onclick:()=>{mood=m[0];$$('.opt',g).forEach(x=>x.setAttribute('aria-pressed',x===b));msg.textContent='';sTap()}});return b}));
+ const F=['Бүгін мен білдім...','Маған қызықты болғаны...','Мен тағы да зерттегім келеді...'].map((t,i)=>{const x=el('textarea',{id:'ref'+i,rows:2,maxlength:300});x.value=S.reflect?.text?.[i]||'';return{x,l:el('label',{for:'ref'+i},t,x)}});
+ screen('reflect',guide('Саяхат аяқталуға жақын. Көңіл күйіңді таңда да, ойыңмен бөліс.'),el('section',{class:'card'},el('h2',{},'Тамшының көңіл күйі'),g,...F.map(f=>f.l),msg,el('div',{class:'row'},btn('Нәтижемді көру','btn',()=>{if(!mood){msg.textContent='Алдымен үш тамшының бірін таңда.';return}S.reflect={mood,text:F.map(f=>f.x.value.trim())};S.date=S.date||new Date().toISOString();save();results()},{id:'refDone'}))))}
+const title=p=>p>=90?'Су айналымының шебері!':p>=75?'Тәжірибелі зерттеуші!':p>=50?'Жас ғалым!':'Ізденуші зерттеуші!';
+const dateStr=()=>{const d=new Date(S.date||Date.now()),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()}`};
+const inViewer=!!(window.claude&&window.claude.use);let downloads=null;
+const downloadsReady=inViewer?window.claude.use('downloads').catch(()=>null).then(d=>downloads=d):Promise.resolve(null);
+function certCanvas(){const c=document.createElement('canvas');c.width=1600;c.height=1130;const g=c.getContext('2d');g.fillStyle='#fffdf2';g.fillRect(0,0,1600,1130);
+ g.strokeStyle='#d89e00';g.lineWidth=16;g.strokeRect(30,30,1540,1070);g.lineWidth=5;g.strokeRect(62,62,1476,1006);g.textAlign='center';
+ const txt=(t,y,size,col,w=800,fam='Rubik')=>{g.fillStyle=col;let s=size;do{g.font=`${w} ${s}px ${fam}, 'Segoe UI', sans-serif`;s-=2}while(g.measureText(t).width>1360&&s>20);g.fillText(t,800,y)};
+ g.save();g.translate(800,190);g.scale(1.25,1.25);g.translate(-50,-62);g.fillStyle='#35aef0';g.strokeStyle='#0b2e6f';g.lineWidth=4;const p=new Path2D('M50 4C62 30 90 52 90 77a40 40 0 01-80 0C10 52 38 30 50 4z');g.fill(p);g.stroke(p);g.fillStyle='#fff';[37,63].forEach(x=>{g.beginPath();g.ellipse(x,58,9,12,0,0,7);g.fill()});g.fillStyle='#0b2e6f';[39,61].forEach(x=>{g.beginPath();g.arc(x,60,5.5,0,7);g.fill()});g.lineCap='round';g.stroke(new Path2D('M34 79q16 17 32 0'));g.restore();
+ txt('СЕРТИФИКАТ',360,52,'#b07d00');txt('«Жас табиғат зерттеушісі»',455,76,'#0b2e6f');txt('Бұл сертификаттың иегері:',535,36,'#3d5c94',700,'Nunito');txt(S.name,645,82,'#146c36');g.fillStyle='#d89e00';g.fillRect(350,675,900,5);
+ txt('«Тамшының таңғажайып саяхаты» квестінде табиғаттағы су айналымын зерттеді.',750,36,'#0b2e6f',700,'Nunito');txt(`Нәтижесі: ${score()} / 100 балл`,840,50,'#0b2e6f');txt(title(score()),910,44,'#146c36');txt(`Жаратылыстану · 4-сынып · ${dateStr()}`,1010,32,'#3d5c94',700,'Nunito');return c}
+function results(){curStage=4;const p=score(),n=p/5;
+ const weak=TASKS.map((t,i)=>({t,i,m:S.mistakes[i]||0,ok:S.solved[i]})).filter(x=>!x.ok||x.m);
+ const sheet=el('section',{class:'card',id:'sheet'},el('h2',{},'Жеке нәтижелер парағы'),el('p',{},'Аты-жөні: ',el('strong',{},S.name)),el('p',{class:'big'},`${p} / 100 балл · ${title(p)}`),el('p',{},`Дұрыс орындалған тапсырма: ${n} / 20`),
+  el('div',{class:'tw'},el('table',{},el('tr',{},el('th',{},'Кезең'),el('th',{},'Балл')),...STAGES.map((s,i)=>el('tr',{},el('td',{},`${i+1}. ${s.name}`),el('td',{},`${stageSolved(i)*5} / 20`))))),
+  el('h3',{},'Жетістік белгілері'),el('div',{class:'grid'},...STAGES.map((_,i)=>badgeEl(i,stageSolved(i)===4))),
+  el('h3',{},'Қайталауды қажет ететін тақырыптар'),weak.length?el('div',{class:'stack'},...weak.map(x=>el('div',{class:'tf'},el('p',{},`${x.t.topic} (${x.i+1}-тапсырма${x.ok?`, қате саны: ${x.m}`:', орындалмаған'})`),x.ok?null:btn('Орындау','btn white',()=>openTask(x.i))))):el('p',{},'Жарайсың! Барлық тапсырманы қатесіз орындадың.'),
+  S.reflect?el('div',{class:'stack'},el('h3',{},'Менің рефлексиям'),el('p',{},'Көңіл күйім: '+{happy:'Барлығын түсіндім',think:'Әлі де сұрағым бар',sad:'Маған көмек қажет'}[S.reflect.mood]),...['Бүгін мен білдім','Маған қызықты болғаны','Мен тағы да зерттегім келеді'].map((t,i)=>S.reflect.text[i]?el('p',{},`${t}: ${S.reflect.text[i]}`):null),el('div',{class:'row'},btn('Рефлексияны өзгерту','btn white',reflection))):null);
+ const note=el('p',{class:'tag','aria-live':'polite',style:'text-align:center'});
+ const print=btn('Сертификатты басып шығару','btn blue',async()=>{
+  if(!inViewer){window.print();return}
+  await downloadsReady;if(!downloads){note.textContent='Бұл көріністе сақтау мүмкін емес. Мұғалімнен сайттың HTML файлын сұра немесе экранның суретін түсір.';return}
+  try{await document.fonts.ready;const blob=await new Promise(r=>certCanvas().toBlob(r,'image/png'));await downloads.save({filename:'sertifikat.png',data:blob});note.textContent='Сурет сақталды. Оны ашып, басып шығар.'}catch(e){note.textContent='Сертификат сақталмады. Батырманы тағы бір рет басып көр.'}},{id:'print'});
+ if(inViewer)print.textContent='Сертификатты басып шығару үшін жүктеу';
+ const cert=el('section',{class:'card',id:'certCard'},el('div',{class:'cert'},html(tamshy()),el('p',{},'СЕРТИФИКАТ'),el('h2',{},'«Жас табиғат зерттеушісі»'),el('p',{},'Бұл сертификаттың иегері:'),el('p',{class:'nm'},S.name),el('p',{},'«Тамшының таңғажайып саяхаты» квестіне қатысып, табиғаттағы су айналымын зерттеді.'),el('p',{class:'big'},`${p} / 100 балл · ${title(p)}`),el('p',{class:'tag'},`Жаратылыстану · 4-сынып · ${dateStr()}`)),el('div',{class:'row'},print),note);
+ screen('results',guide(`${S.name}, саяхат аяқталды! ${title(p)} ${S.reflect?.mood==='sad'?'Көмек керек болса, мұғаліміңе айт. Бірге қайталаймыз.':S.reflect?.mood==='think'?'Сұрағыңды мұғаліміңе қоюды ұмытпа.':'Табиғатты зерттеуді жалғастыра бер!'}`),
+  el('div',{class:'row'},btn('Нәтижемді көру','btn',()=>sheet.scrollIntoView({behavior:'smooth'}),{id:'see'}),btn('Саяхат картасы','btn white',mapScreen),confirmBtn('Қайта ойнау',()=>{const snd=S.sound;S=fresh();S.sound=snd;save();home()})),cert,sheet);
+ sGood();confetti(6000)}
+$('#bSound').addEventListener('click',toggleSound);
+$('#bMap').addEventListener('click',mapScreen);
+for(let i=0;i<14;i++){const d=el('i',{class:'bgdrop','aria-hidden':'true'});d.style.cssText=`left:${(i*7.3+2)%98}%;animation-duration:${7+(i%5)*2}s;animation-delay:-${i*1.3}s;opacity:${.5+(i%3)*.25}`;document.body.append(d)}
+home();
+</script>
+
+</body></html>
